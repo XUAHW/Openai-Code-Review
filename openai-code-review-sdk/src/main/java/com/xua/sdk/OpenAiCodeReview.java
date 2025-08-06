@@ -1,14 +1,21 @@
 package com.xua.sdk;
 
+import com.alibaba.fastjson2.JSON;
+import com.xua.sdk.domain.model.ChatCompletionSyncResponse;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 public class OpenAiCodeReview {
     public static void main(String[] args) throws Exception {
         System.out.println("测试执行");
-        // 1. 代码检出
+        // 代码检出
         ProcessBuilder processBuilder = new ProcessBuilder("git", "diff", "HEAD~1", "HEAD");
         processBuilder.directory(new File("."));
 
@@ -26,7 +33,67 @@ public class OpenAiCodeReview {
         int exitCode = process.waitFor();
         System.out.println("Exited with code:" + exitCode);
 
-        System.out.println("评审代码：" + diffCode.toString());
+        System.out.println("diff code：" + diffCode.toString());
 
+        // openai 代码评审
+        String log = codeReview(diffCode.toString());
+        System.out.println("code review：" + log);
+
+    }
+
+    private static String codeReview(String diffCode) throws Exception {
+        String apiKeySecret = "sk-niFhra72GcRwpCl5bPkZ4bIvlKafWSUEVMOiwOgXoCoo8Trd";
+
+        HttpURLConnection connection = getHttpURLConnection(apiKeySecret, diffCode);
+
+        int responseCode = connection.getResponseCode();
+        System.out.println(responseCode);
+
+        // 读取响应的输入流(接收的数据)
+        BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+        String inputLine;
+
+        StringBuilder content = new StringBuilder();
+        while ((inputLine = in.readLine()) != null){
+            content.append(inputLine);
+        }
+
+        in.close();
+        connection.disconnect();
+
+
+        ChatCompletionSyncResponse response = JSON.parseObject(content.toString(), ChatCompletionSyncResponse.class);
+        return response.getChoices().get(0).getMessage().getContent();
+    }
+
+    private static HttpURLConnection getHttpURLConnection(String apiKeySecret, String diffCode) throws IOException {
+        URL url = new URL("https://api.chatanywhere.tech/v1/chat/completions");
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+
+        connection.setRequestMethod("POST");
+        connection.setRequestProperty("Authorization", "Bearer " + apiKeySecret);
+        connection.setRequestProperty("Content-Type", "application/json");
+        connection.setDoOutput(true);
+
+
+        String jsonInpuString = "{"
+                + "\"model\":\"gpt-4o-mini\","
+                + "\"messages\": ["
+                + "    {"
+                + "        \"role\": \"user\","
+                + "        \"content\": \"你是一个高级编程架构师，精通各类场景方案、架构设计和编程语言请，请您根据git diff记录，对代码做出评审。代码为: " + diffCode + "\""
+                + "    }"
+                + "],"
+                + "\"temperature\":0.7"
+                + "}";
+
+
+        try(OutputStream os = connection.getOutputStream()){
+            // 转换为字节码
+            byte[] input = jsonInpuString.getBytes(StandardCharsets.UTF_8);
+            // 写入输出流(发出去的数据)
+            os.write(input);
+        }
+        return connection;
     }
 }
