@@ -41,7 +41,7 @@ public class OpenAiCodeReview {
 
     }
 
-    private static String codeReview(String diffCode) throws Exception {
+    public static String codeReview(String diffCode) throws Exception {
         String apiKeySecret = "sk-niFhra72GcRwpCl5bPkZ4bIvlKafWSUEVMOiwOgXoCoo8Trd";
 
         HttpURLConnection connection = getHttpURLConnection(apiKeySecret, diffCode);

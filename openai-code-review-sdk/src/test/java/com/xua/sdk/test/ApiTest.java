@@ -1,6 +1,7 @@
 package com.xua.sdk.test;
 
 import com.alibaba.fastjson2.JSON;
+import com.xua.sdk.OpenAiCodeReview;
 import com.xua.sdk.domain.model.ChatCompletionSyncResponse;
 import org.junit.Test;
 
@@ -69,6 +70,11 @@ public class ApiTest {
         ChatCompletionSyncResponse response = JSON.parseObject(content.toString(), ChatCompletionSyncResponse.class);
         System.out.println(response.getChoices().get(0).getMessage().getContent());
 
+    }
+
+    @Test
+    public void test_http2() throws Exception {
+        System.out.println(OpenAiCodeReview.codeReview("1+1"));
     }
 
 }
