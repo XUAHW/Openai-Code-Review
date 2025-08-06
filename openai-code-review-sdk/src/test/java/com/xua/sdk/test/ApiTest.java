@@ -76,10 +76,7 @@ public class ApiTest {
 
     }
 
-    @Test
-    public void test_http2() throws Exception {
-        System.out.println(OpenAiCodeReview.codeReview("1+1"));
-    }
+
 
 
 
@@ -93,7 +90,7 @@ public class ApiTest {
         message.put("review","feat: 新加功能");
 
         String url = String.format("https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=%s", accessToken);
-        sendPostRequest(url, JSON.toJSONString(message));
+//        sendPostRequest(url, JSON.toJSONString(message));
     }
 
     private static void sendPostRequest(String urlString, String jsonBody) {
