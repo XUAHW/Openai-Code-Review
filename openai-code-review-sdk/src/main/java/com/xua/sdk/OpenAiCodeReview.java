@@ -14,14 +14,14 @@ public class OpenAiCodeReview {
     private static final Logger logger = LoggerFactory.getLogger(OpenAiCodeReview.class);
 
     // 配置配置
-    private String weixin_appid = "wxb5615d3341340650";
-    private String weixin_secret = "a4559c2f66bdeba9bf5345fb0e300b25";
-    private String weixin_touser = "oIQitvtzymXrNdEfTe2Te4pUL1kE";
-    private String weixin_template_id = "7GmQzD0XeGsGy3YnSUT2bzkGq2QcmtrcSA08Onedc00";
+    private String weixin_appid;
+    private String weixin_secret;
+    private String weixin_touser;
+    private String weixin_template_id;
 
-    // ChatGLM 配置
-    private String openai_apiHost = "https://api.chatanywhere.tech/v1/chat/completions";
-    private String openai_apiKeySecret = "sk-niFhra72GcRwpCl5bPkZ4bIvlKafWSUEVMOiwOgXoCoo8Trd";
+    // OPENAI配置
+    private String openai_apiHost;
+    private String openai_apiKeySecret;
 
     // Github 配置
     private String github_review_log_uri;
