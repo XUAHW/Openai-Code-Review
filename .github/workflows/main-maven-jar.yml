@@ -26,9 +26,11 @@ jobs:
           distribution: 'adopt'
           java-version: '11'
 
+      # 本地构建项目
       - name: Build with Maven
         run: mvn clean install
 
+      # 在本地的maven仓库中拷贝jar包至./libs
       - name: Copy openai-code-review-sdk JAR
         run: mvn dependency:copy -Dartifact=com.xua:openai-code-review-sdk:1.0 -DoutputDirectory=./libs
 

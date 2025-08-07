@@ -16,16 +16,22 @@ import java.util.Date;
 public class GitCommand {
     private final Logger logger = LoggerFactory.getLogger(GitCommand.class);
 
+    // github仓库地址: https://github.com/XUAHW/Openai-Code-Review
     private final String githubReviewLogUri;
 
+    // github token, 用于操作github仓库
     private final String githubToken;
 
+    // 项目名称
     private final String project;
 
+    // 所属分支
     private final String branch;
 
+    // 提交者
     private final String author;
 
+    // 提交信息(commit时的备注信息)
     private final String message;
 
     public GitCommand(String githubReviewLogUri, String githubToken, String project, String branch, String author, String message) {
@@ -37,8 +43,9 @@ public class GitCommand {
         this.message = message;
     }
 
+    // 获取刚提交的这一次和之前一次的diff内容
     public String diff() throws IOException, InterruptedException {
-        // openai.itedus.cn
+        // 获得最新一次的提交的hash信息
         ProcessBuilder logProcessBuilder = new ProcessBuilder("git", "log", "-1", "--pretty=format:%H");
         logProcessBuilder.directory(new File("."));
         Process logProcess = logProcessBuilder.start();
@@ -49,6 +56,7 @@ public class GitCommand {
         logProcess.waitFor();
 
         // latestCommitHash + "^" 中的 ^ 符号是Git的特殊语法，表示「父提交」
+        // 获取该次提交和上一次提交之间的差异
         ProcessBuilder diffProcessBuilder = new ProcessBuilder("git", "diff", latestCommitHash + "^", latestCommitHash);
         diffProcessBuilder.directory(new File("."));
         Process diffProcess = diffProcessBuilder.start();
@@ -69,29 +77,33 @@ public class GitCommand {
         return diffCode.toString();
     }
 
+    // 先将代码clone到actions的环境，创建日志目录，将ai评审信息写入文件，提交并推送
     public String commitAndPush(String recommend) throws Exception {
+        // 将代码clone到actions的环境
         Git git = Git.cloneRepository()
                 .setURI(githubReviewLogUri + ".git")
                 .setDirectory(new File("repo"))
                 .setCredentialsProvider(new UsernamePasswordCredentialsProvider(githubToken, ""))
                 .call();
 
-        // 创建分支
+        // 创建目录
         String dateFolderName = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
         File dateFolder = new File("repo/" + dateFolderName);
         if (!dateFolder.exists()) {
             dateFolder.mkdirs();
         }
 
+        // 评审日志文件名
         String fileName = project + "-" + branch + "-" + author + System.currentTimeMillis() + "-" + RandomStringUtils.randomNumeric(4) + ".md";
         File newFile = new File(dateFolder, fileName);
+        // 将ai评审信息写入文件
         try (FileWriter writer = new FileWriter(newFile)) {
             writer.write(recommend);
         }
 
-        // 提交内容
+        // 提交并推送
         git.add().addFilepattern(dateFolderName + "/" + fileName).call();
-        git.commit().setMessage("add code review new file" + fileName).call();
+        git.commit().setMessage("feat: add code review new file" + fileName).call();
         git.push().setCredentialsProvider(new UsernamePasswordCredentialsProvider(githubToken, "")).call();
 
         logger.info("openai-code-review git commit and push done! {}", fileName);

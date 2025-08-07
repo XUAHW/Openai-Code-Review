@@ -1,15 +1,17 @@
 package com.xua.sdk.infrastructure.openai.dto;
 
-import com.xua.sdk.domain.model.ChatCompletionSyncResponse;
-
 import java.util.List;
 
 public class ChatCompletionSyncResponseDTO {
+    // 响应的id
     private String id;
+    // 响应的核心内容
     private List<ChatCompletionSyncResponseDTO.Choice> choices;
     private long created;
+    // 模型名称
     private String model;
     private String object;
+    // token的具体使用情况
     private ChatCompletionSyncResponseDTO.Usage usage;
     private String systemFingerprint;
 
@@ -33,12 +35,11 @@ public class ChatCompletionSyncResponseDTO {
     public void setUsage(ChatCompletionSyncResponseDTO.Usage usage) { this.usage = usage; }
     public void setSystemFingerprint(String systemFingerprint) { this.systemFingerprint = systemFingerprint; }
 
-    /**
-     * 响应选项（含流式delta和非流式message）
-     */
+
     public static class Choice {
         private int index;
-        private ChatCompletionSyncResponseDTO.Message message; // 非流式响应使用
+        // 响应的详细内容
+        private ChatCompletionSyncResponseDTO.Message message;
         private Object logprobs;
         private String finishReason;
 
@@ -70,9 +71,7 @@ public class ChatCompletionSyncResponseDTO {
         public void setAnnotations(List<Object> annotations) { this.annotations = annotations; }
     }
 
-    /**
-     * Token 使用统计（含详细分类）
-     */
+
     public static class Usage {
         private int promptTokens;
         private int completionTokens;

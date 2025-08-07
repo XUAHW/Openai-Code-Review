@@ -20,13 +20,16 @@ public class OpenAiCodeReviewService extends AbstractOpenAiCodeReviewService {
         super(gitCommand, openAI, weiXin);
     }
 
+    // 获取最新两次commit的差异信息
     @Override
     protected String getDiffCode() throws IOException, InterruptedException {
         return gitCommand.diff();
     }
 
+    // 输入差异信息，得到评审结果
     @Override
     protected String codeReview(String diffCode) throws Exception {
+        // 构建请求体
         ChatCompletionRequestDTO chatCompletionRequest = new ChatCompletionRequestDTO();
         chatCompletionRequest.setModel(Model.GPT_4O_MINI.getCode());
         chatCompletionRequest.setMessages(new ArrayList<ChatCompletionRequestDTO.Prompt>() {
@@ -38,16 +41,21 @@ public class OpenAiCodeReviewService extends AbstractOpenAiCodeReviewService {
             }
         });
 
+        // 得到响应
         ChatCompletionSyncResponseDTO completions = openAI.completions(chatCompletionRequest);
+        // 从响应中获取具体内容
         ChatCompletionSyncResponseDTO.Message message = completions.getChoices().get(0).getMessage();
         return message.getContent();
     }
 
+    // 先将代码clone到actions的环境，创建日志目录，将ai评审信息写入文件，提交并推送
     @Override
     protected String recordCodeReview(String recommend) throws Exception {
         return gitCommand.commitAndPush(recommend);
     }
 
+    // logUrl: 日志地址 data: 要推送的模版数据
+    // 将日志地址和模版数据发送给微信服务器，由微信服务器推送给用户
     @Override
     protected void pushMessage(String logUrl) throws Exception {
         Map<String, Map<String, String>> data = new HashMap<>();

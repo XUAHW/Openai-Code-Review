@@ -1,17 +1,21 @@
 package com.xua.sdk.infrastructure.openai.dto;
 
-import com.xua.sdk.domain.model.ChatCompletionRequest;
 import com.xua.sdk.domain.model.Model;
 
 import java.util.List;
 
 public class ChatCompletionRequestDTO {
+    // 使用的模型
     private String model = Model.GPT_4O_MINI.getCode();
+    // 发送的信息
     private List<ChatCompletionRequestDTO.Prompt> messages;
+    // 温度系数，控制回答的温度
     private double temperature;
 
     public static class Prompt {
+        // 角色
         private String role;
+        // 发送的内容
         private String content;
 
         public Prompt() {

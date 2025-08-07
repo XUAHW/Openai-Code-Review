@@ -8,27 +8,28 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 public class WXAccessTokenUtils {
-    private static final String APPID = "wxb5615d3341340650";
-    private static final String SECRET = "a4559c2f66bdeba9bf5345fb0e300b25";
     private static final String GRANT_TYPE = "client_credential";
     private static final String URL_TEMPLATE = "https://api.weixin.qq.com/cgi-bin/token?grant_type=%s&appid=%s&secret=%s";
 
-    public static String getAccessToken() {
-        return getAccessToken(APPID, SECRET);
-    }
-
-
+    // 将APPID和SECRET组合后get发送给微信服务器，获得access_token
     public static String getAccessToken(String APPID, String SECRET) {
         try {
+            // 将预定义的URL模板URL_TEMPLATE中的占位符%s依次替换为GRANT_TYPE、APPID和SECRET三个参数
             String urlString = String.format(URL_TEMPLATE, GRANT_TYPE, APPID, SECRET);
+            // 转换为URL对象
             URL url = new URL(urlString);
+            // 获得连接对象
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            // 设置请求方法为GET
             connection.setRequestMethod("GET");
 
+            // 获取响应码
             int responseCode = connection.getResponseCode();
-            System.out.println("Response Code: " + responseCode);
+            System.out.println("Wechat Response Code: " + responseCode);
 
+            // 如果响应码为200，则说明请求成功
             if (responseCode == HttpURLConnection.HTTP_OK) {
+                // 获取响应内容
                 BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()));
                 String inputLine;
                 StringBuilder response = new StringBuilder();
@@ -38,14 +39,15 @@ public class WXAccessTokenUtils {
                 }
                 in.close();
 
-                // Print the response
-                System.out.println("Response: " + response.toString());
+                // 打印响应内容
+                System.out.println("Wechat Response: " + response.toString());
 
+                // 将响应内容转换为Token对象
                 Token token = JSON.parseObject(response.toString(), Token.class);
-
+                // 返回access_token
                 return token.getAccess_token();
             } else {
-                System.out.println("GET request failed");
+                System.out.println("Wechat GET request failed");
                 return null;
             }
         } catch (Exception e) {
@@ -55,6 +57,7 @@ public class WXAccessTokenUtils {
     }
 
     public static class Token {
+        // 访问令牌
         private String access_token;
         private Integer expires_in;
 
