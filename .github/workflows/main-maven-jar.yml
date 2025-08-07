@@ -1,12 +1,14 @@
 name: Build and Run OpenAiCodeReview By Main Maven Jar
 
+# GitHub Actions 触发器， 当push或pull_request事件发生时，
+# 运行此工作，分支为main-close，表示关闭
 on:
   push:
     branches:
-      - '*'
+      - main-close
   pull_request:
     branches:
-      - '*'
+      - main-close
 
 jobs:
   build:

@@ -1,5 +1,7 @@
 name: Run Java Git Diff By Local
 
+# GitHub Actions 触发器， 当push或pull_request事件发生时，
+# 运行此工作，分支为main-close，表示关闭
 on:
   push:
     branches:
@@ -16,7 +18,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v2
         with:
-          fetch-depth: 2  # 检出最后两个提交，以便可以比较 HEAD~1 和 HEAD
+          fetch-depth: 2  # 检出最后两个提交的完整代码(而不是差异信息)，以便可以比较 HEAD~1 和 HEAD
 
       - name: Set up JDK 11
         uses: actions/setup-java@v2
