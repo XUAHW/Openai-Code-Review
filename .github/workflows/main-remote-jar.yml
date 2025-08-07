@@ -31,7 +31,7 @@ jobs:
 
       # 将打包好的jar包下载至./libs/
       - name: Download openai-code-review-sdk JAR
-        run: wget -O ./libs/openai-code-review-sdk-1.0.jar https://github.com/XUAHW/Openai-Code-Review-Log/releases/download/v1.0/openai-code-review-sdk-1.0.jar
+        run: wget -O ./libs/openai-code-review-sdk-1.1.jar https://github.com/XUAHW/Openai-Code-Review-Log/releases/download/v1.1/openai-code-review-sdk-1.1.jar
 
       - name: Get repository name
         id: repo-name
